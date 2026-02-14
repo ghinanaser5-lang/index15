@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitalline · عيادة الصحة الذكية</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts: Inter + Cairo -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(145deg, #0a1a2b 0%, #1a2f40 100%);
+      padding: 20px;
+      min-height: 100vh;
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    .glass-panel {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 40px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 1.3fr;
+      gap: 22px;
+    }
+    @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 800px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    
+    .card {
+      background: rgba(12, 28, 40, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px;
+      padding: 24px;
+      color: white;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: 0.2s;
+    }
+    .card:hover { border-color: #48bb78a0; }
+    
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      padding-bottom: 12px;
+      color: #d4f0db;
+    }
+    h2 i { color: #48bb78; }
+    h3 { font-size: 1.2rem; margin: 16px 0 12px; color: #b0e5c0; }
+    
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 60px;
+      color: white;
+      font-size: 0.95rem;
+      margin-top: 5px;
+      font-family: inherit;
+    }
+    option { background: #1e3a4e; color: white; }
+    
+    button {
+      background: linear-gradient(145deg, #2f855a, #276749);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      width: 100%;
+      margin-top: 12px;
+    }
+    button:hover { background: #38a169; transform: scale(1.02); }
+    
+    /* الأمراض المزمنة */
+    .disease-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(0,0,0,0.3);
+      padding: 16px;
+      border-radius: 20px;
+      margin-top: 8px;
+    }
+    .disease-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .disease-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #48bb78;
+    }
+    
+    /* خطة العلاج */
+    .treatment-box {
+      background: linear-gradient(145deg, #0a3a44, #0a2f3a);
+      border-radius: 24px;
+      padding: 20px;
+      margin-top: 20px;
+      border-left: 6px solid #fbbf24;
+    }
+    .treatment-box[dir="rtl"] {
+      border-right: 6px solid #fbbf24;
+      border-left: none;
+    }
+    
+    .row-flex { display: flex; gap: 15px; align-items: center; }
+    .lang-wrapper select { width: 200px; background: #112939; }
+    
+    /* المؤشر مع الهدف */
+    .goal-badge {
+      font-size: 0.8rem;
+      color: #a0d6b1;
+      margin-left: 8px;
+    }
+
+    /* بطاقات البرامج */
+    .programs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .program-card {
+      background: rgba(10, 50, 60, 0.7);
+      border-radius: 18px;
+      padding: 16px;
+      border-left: 4px solid #48bb78;
+      transition: 0.2s;
+    }
+    .program-card:hover {
+      background: #1e5a6a;
+    }
+    .program-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1rem;
+    }
+    .program-desc {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+      background: rgba(0,0,0,0.2);
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    
+    /* صندوق التحفيز - مثل هل تعلم */
+    .motivation-box {
+      background: #1e4f55;
+      border-radius: 20px;
+      padding: 16px;
+      margin-top: 15px;
+    }
+
+    /* بطاقات سفلية */
+    .extra-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .extra-card {
+      background: #164a5c;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      border-bottom: 3px solid #fbbf24;
+    }
+    .extra-card i {
+      font-size: 1.8rem;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+    .extra-card h3 {
+      color: white;
+      font-size: 1.2rem;
+      margin: 10px 0;
+    }
+    .extra-card p {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+<div class="glass-panel">
+  <!-- ===== رأس الصفحة ===== -->
+  <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="color:white; font-size: 2rem;">
+      <i class="fas fa-heartbeat" style="color:#fc8181;"></i> 
+      <span id="brandName">Vitalline</span>
+      <span style="font-size: 0.9rem; background: #2f855a; padding: 4px 14px; border-radius: 60px; margin-left: 10px;">🩺 Smart Clinic</span>
+    </h1>
+    <div class="lang-wrapper">
+      <select id="language">
+        <option value="en">🇬🇧 English</option>
+        <option value="ar" selected>🇸🇦 العربية</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ===== الشبكة الرئيسية ===== -->
+  <div class="dashboard-grid">
+    
+    <!-- ---------- العمود 1: التشخيص + BMI + الأمراض ---------- -->
+    <div class="card">
+      <h2><i class="fas fa-stethoscope"></i> <span data-key="diagnosis">Medical Diagnosis</span></h2>
+      
+      <!-- العمر -->
+      <div>
+        <div><i class="fas fa-calendar-alt"></i> <span data-key="age">Age</span></div>
+        <input type="number" id="age" placeholder="" value="">
+      </div>
+      
+      <!-- BMI -->
+      <div style="background: #0b3640; border-radius: 20px; padding: 16px; margin: 16px 0;">
+        <div style="display:flex; align-items: center; gap: 10px;">
+          <i class="fas fa-calculator"></i>
+          <span style="font-weight:700;"><span data-key="bmi">BMI Calculator</span></span>
+        </div>
+        <div class="row-flex">
+          <input type="number" id="height" placeholder="Height (cm)" style="width:50%;" value="">
+          <input type="number" id="weight" placeholder="Weight (kg)" style="width:50%;" value="">
+        </div>
+        <button id="calcBmiBtn"><i class="fas fa-stethoscope"></i> <span data-key="diagnose">Diagnose Me</span></button>
+        <div id="bmiResult" style="margin-top: 10px; font-weight: 600;"></div>
+        <div id="bmiAdvice" style="margin-top: 12px; background: #0d4747; border-radius: 16px; padding: 12px;"></div>
+      </div>
+      
+      <!-- الأمراض المزمنة -->
+      <div style="margin-top: 10px;">
+        <div><i class="fas fa-notes-medical"></i> <span data-key="conditions">Chronic conditions</span></div>
+        <div id="diseaseGrid" class="disease-grid"></div>
+      </div>
+      
+      <!-- خطة العلاج -->
+      <div id="treatmentContainer" class="treatment-box">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <i class="fas fa-prescription" style="color:#fbbf24;"></i>
+          <span style="font-weight:700; font-size:1.1rem;" data-key="treatment">Your Treatment Plan</span>
+        </div>
+        <div id="treatmentContent" style="line-height:1.6;"></div>
+      </div>
+    </div>
+    
+    <!-- ---------- العمود 2: تحليل يومك الصحي ---------- -->
+    <div class="card">
+      <h2><i class="fas fa-clipboard-list"></i> <span data-key="daily_analysis">Daily Health Analysis</span></h2>
+      
+      <!-- إدخال البيانات اليومية مع عرض الهدف بجانب الحقل -->
+      <div style="background: #0d4048; border-radius: 20px; padding: 18px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span><i class="fas fa-walking"></i> <span data-key="steps">Steps</span></span>
+              <span id="stepsGoalDisplay" class="goal-badge">0/3000</span>
+            </div>
+            <input type="number" id="steps" placeholder="0" value="">
+          </div>
+          <div>
+            <div><i class="fas fa-arrows-alt-h"></i> <span data-key="distance">Distance (m)</span></div>
+            <input type="number" id="distance" placeholder="0" value="">
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span><i class="fas fa-tint"></i> <span data-key="water">Water (ml)</span></span>
+            <span id="waterGoalDisplay" class="goal-badge">0/1600</span>
+          </div>
+          <input type="number" id="water" placeholder="0" value="">
+        </div>
+        <div style="margin-top:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span><i class="fas fa-moon"></i> <span data-key="sleep">Sleep (hours)</span></span>
+            <span id="sleepGoalDisplay" class="goal-badge">0/7.5</span>
+          </div>
+          <input type="number" id="sleep" placeholder="0" value="" step="0.1">
+        </div>
+      </div>
+      
+      <!-- هل تعلم؟ -->
+      <div class="motivation-box" style="margin-top: 20px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fas fa-lightbulb" style="color:#fde047;"></i>
+          <span data-key="didyouknow">Did you know?</span>
+        </div>
+        <div id="factDisplay" style="margin-top:8px;">💧 الماء يزيد التركيز ٣٠٪</div>
+        <button onclick="newFact()" style="background:#256d6d; margin-top:10px;"><i class="fas fa-shuffle"></i> <span data-key="new_fact">New fact</span></button>
+      </div>
+      
+      <!-- تحفيز - مثل هل تعلم -->
+      <div class="motivation-box" style="margin-top: 15px; background: #1e4a5a;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fas fa-bolt" style="color:#fbbf24;"></i>
+          <span id="motivationTitle" style="font-weight:700;">🎯 تحفيز</span>
+        </div>
+        <div id="motivationDisplay" style="margin-top:8px; font-size:1rem;">💪 كل خطوة تحسب، استمر في التقدم!</div>
+        <button onclick="newMotivation()" style="background:#256d6d; margin-top:10px;"><i class="fas fa-shuffle"></i> <span id="motivationBtnText">رسالة تحفيزية</span></button>
+      </div>
+      
+    </div>
+    
+    <!-- ---------- العمود 3: النتائج + التغذية والرياضة ---------- -->
+    <div class="card">
+      <h2><i class="fas fa-chart-line"></i> <span data-key="results">Your Results</span></h2>
+      
+      <!-- نتيجة الفحص الصحي -->
+      <div style="background: #0d404c; border-radius: 24px; padding: 20px; text-align: center;">
+        <div style="font-size: 1.1rem; color: #b0e5c0;" data-key="health_score">Health Score</div>
+        <div id="healthScoreDisplay" style="font-size: 2.5rem; font-weight: 800; color: #9ae6b4;">0%</div>
+        <div id="healthStatus" style="margin-top: 5px;">أدخل بياناتك</div>
+      </div>
+      
+      <!-- زر التحليل الكامل تحت مؤشر الصحة مباشرة -->
+      <button onclick="fullDiagnosis()" style="background: #2f855a; margin-top: 20px; font-size: 1.1rem;">
+        <i class="fas fa-stethoscope"></i> <span data-key="analyze_btn">🔬 تحليل صحي كامل</span>
+      </button>
+      
+      <!-- أنظمة التغذية - أنظمة زيادة/إنقاص الوزن + كيتو + نباتي + باليو -->
+      <div style="margin-top: 25px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+          <i class="fas fa-utensils" style="color:#fbbf24;"></i>
+          <span id="dietTitle" style="font-weight:700;">🥗 أنظمة التغذية</span>
+        </div>
+        
+        <select id="dietSystem" style="margin-bottom: 10px;">
+          <option value="weightgain">⬆️ زيادة الوزن</option>
+          <option value="weightloss">⬇️ إنقاص الوزن</option>
+          <option value="keto">🥑 كيتو - منخفض الكربوهيدرات</option>
+          <option value="intermittent">⏰ الصيام المتقطع 16:8</option>
+          <option value="highprotein">💪 عالي البروتين</option>
+          <option value="lowfat">🥗 قليل الدهون</option>
+          <option value="vegetarian">🌱 نظام نباتي</option>
+          <option value="paleo">🦴 نظام باليو</option>
+        </select>
+        
+        <div id="dietPlanDisplay" style="background: #0e4a5a; border-radius: 16px; padding: 16px; margin-top: 5px; line-height: 1.6;">
+          ⬆️ زيادة الوزن: +500 سعرة يومياً، بروتين عالي، دهون صحية، مكسرات، أفوكادو، تمارين مقاومة.
+        </div>
+      </div>
+      
+      <!-- برامج التدريبات - رياضات جماعية وفردية -->
+      <div style="margin-top: 20px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+          <i class="fas fa-dumbbell" style="color:#fbbf24;"></i>
+          <span id="exerciseTitle" style="font-weight:700;">🏋️ برامج التدريبات</span>
+        </div>
+        
+        <select id="sportType" style="margin-bottom: 10px;">
+          <option value="football">⚽ كرة القدم</option>
+          <option value="basketball">🏀 كرة السلة</option>
+          <option value="swimming">🏊 السباحة</option>
+          <option value="tennis">🎾 التنس</option>
+          <option value="weightlifting">🏋️ رفع الأثقال</option>
+          <option value="gymnastics">🤸 الجمباز</option>
+          <option value="martialarts">🥋 الفنون القتالية</option>
+          <option value="cycling">🚴 ركوب الدراجات</option>
+        </select>
+        
+        <div id="exerciseDisplay" style="background: #0e4a5a; border-radius: 16px; padding: 16px; margin-top: 5px; line-height: 1.6;">
+          ⚽ كرة القدم: 60 دقيقة، 3 مرات أسبوعياً. إحماء ١٠ دقائق، تدريبات مراوغة، تصويب، لياقة.
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  
+  <!-- ===== بطاقات إضافية: بيسر + سناك خفيف + فطور ٥ دقائق ===== -->
+  <div class="extra-cards">
+    <div class="extra-card" id="pacerCard">
+      <i class="fas fa-google-play"></i>
+      <h3 id="pacerTitle">تطبيق بيسر</h3>
+      <p id="pacerDesc">احسب خطواتك، نومك، نشاطك اليومي</p>
+      <a href="https://www.mypacer.com" target="_blank" style="text-decoration:none;">
+        <button style="background:#256d6d; margin-top:10px; padding:10px;"><i class="fas fa-download"></i> <span id="pacerBtn">تحميل</span></button>
+      </a>
+    </div>
+    <div class="extra-card" id="snackCard">
+      <i class="fas fa-apple-alt"></i>
+      <h3 id="snackTitle">سناك خفيف</h3>
+      <p id="snackDesc">زبادي • مكسرات • فواكه مجففة • فشار صحي</p>
+      <div style="background:#1e4a55; border-radius:30px; padding:8px; margin-top:10px;" id="snackCalories">🍏 100-150 سعرة</div>
+    </div>
+    <div class="extra-card" id="breakfastCard">
+      <i class="fas fa-clock"></i>
+      <h3 id="breakfastTitle">فطور في ٥ دقائق</h3>
+      <p id="breakfastDesc">شوفان بالحليب • بيض مسلوق • توست أفوكادو</p>
+      <div style="background:#1e4a55; border-radius:30px; padding:8px; margin-top:10px;" id="breakfastTag">⏱️ سريع وصحي</div>
+    </div>
+  </div>
+  
+  <!-- ===== السطر السفلي: نصيحة اليوم ===== -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; background: #1e4355; padding: 18px 25px; border-radius: 60px;">
+    <div><i class="fas fa-lightbulb" style="color:#fde047;"></i> <span data-key="tip_label">Tip of the day:</span> <span id="dailyTip">امش ١٠ دقائق بعد الأكل</span></div>
+    <button onclick="randomTip()" style="width: auto; padding: 8px 25px;"><i class="fas fa-rotate"></i> <span data-key="new_tip">New tip</span></button>
+  </div>
+</div>
+
+<script>
+  // =====================================================================
+  // VITALLINE - نسخة الرياضات الجماعية وأنظمة زيادة/إنقاص الوزن
+  // =====================================================================
+  (function() {
+    "use strict";
+    
+    // ---------- عناصر DOM ----------
+    const languageSelect = document.getElementById("language");
+    const ageInput = document.getElementById("age");
+    const heightInput = document.getElementById("height");
+    const weightInput = document.getElementById("weight");
+    const stepsInput = document.getElementById("steps");
+    const distanceInput = document.getElementById("distance");
+    const waterInput = document.getElementById("water");
+    const sleepInput = document.getElementById("sleep");
+    
+    const bmiResult = document.getElementById("bmiResult");
+    const bmiAdvice = document.getElementById("bmiAdvice");
+    const healthScoreDisplay = document.getElementById("healthScoreDisplay");
+    const healthStatus = document.getElementById("healthStatus");
+    const treatmentContent = document.getElementById("treatmentContent");
+    const factDisplay = document.getElementById("factDisplay");
+    const dailyTip = document.getElementById("dailyTip");
+    const motivationDisplay = document.getElementById("motivationDisplay");
+    const dietPlanDisplay = document.getElementById("dietPlanDisplay");
+    const exerciseDisplay = document.getElementById("exerciseDisplay");
+    
+    // عناصر عرض الهدف
+    const stepsGoalDisplay = document.getElementById("stepsGoalDisplay");
+    const waterGoalDisplay = document.getElementById("waterGoalDisplay");
+    const sleepGoalDisplay = document.getElementById("sleepGoalDisplay");
+    
+    // عناصر الترجمة الإضافية
+    const motivationTitle = document.getElementById("motivationTitle");
+    const motivationBtnText = document.getElementById("motivationBtnText");
+    const dietTitle = document.getElementById("dietTitle");
+    const exerciseTitle = document.getElementById("exerciseTitle");
+    const pacerTitle = document.getElementById("pacerTitle");
+    const pacerDesc = document.getElementById("pacerDesc");
+    const pacerBtn = document.getElementById("pacerBtn");
+    const snackTitle = document.getElementById("snackTitle");
+    const snackDesc = document.getElementById("snackDesc");
+    const snackCalories = document.getElementById("snackCalories");
+    const breakfastTitle = document.getElementById("breakfastTitle");
+    const breakfastDesc = document.getElementById("breakfastDesc");
+    const breakfastTag = document.getElementById("breakfastTag");
+    
+    // ---------- قائمة الأمراض ----------
+    const diseaseList = [
+      { id: "diabetes", en: "Diabetes", ar: "السكري" },
+      { id: "hypertension", en: "Hypertension", ar: "ضغط الدم" },
+      { id: "heart", en: "Heart Disease", ar: "أمراض القلب" },
+      { id: "asthma", en: "Asthma", ar: "الربو" },
+      { id: "obesity", en: "Obesity", ar: "السمنة" },
+      { id: "arthritis", en: "Arthritis", ar: "التهاب المفاصل" },
+      { id: "kidney", en: "Kidney Disease", ar: "أمراض الكلى" }
+    ];
+
+    // ---------- خطط العلاج ----------
+    const treatmentPlans = {
+      en: {
+        diabetes: "🩸 Diabetes: Monitor blood sugar daily. Low glycemic index foods. Walk 30min/day. Avoid sugar and refined carbs. Check HbA1c every 3 months.",
+        hypertension: "❤️ Hypertension: Reduce sodium to <1500mg/day. DASH diet. Exercise 30min daily. Monitor BP at home. Limit alcohol and caffeine.",
+        heart: "💓 Heart Disease: Light cardio 20-30min/day. Omega-3 rich foods. Quit smoking. Manage stress. Regular cardiology follow-up.",
+        asthma: "🌬️ Asthma: Use inhaler as prescribed. Identify triggers. Breathing exercises. Keep rescue inhaler always accessible.",
+        obesity: "⚖️ Obesity: Calorie deficit 300-500 kcal/day. High protein, high fiber. 45min exercise daily. Behavioral therapy.",
+        arthritis: "🦴 Arthritis: Low-impact exercises (swimming, cycling). Warm compresses. Anti-inflammatory diet. Joint protection techniques.",
+        kidney: "💊 Kidney Disease: Limit sodium, potassium, phosphorus. Moderate protein intake. Stay hydrated. Avoid NSAIDs."
+      },
+      ar: {
+        diabetes: "🩸 السكري: قياس السكر يومياً. أطعمة منخفضة السكر. مشي ٣٠د/يوم. تجنب السكر والكربوهيدرات المكررة. فحص HbA1c كل ٣ أشهر.",
+        hypertension: "❤️ ضغط الدم: تقليل الصوديوم لأقل من ١٥٠٠مغ/يوم. حمية DASH. رياضة ٣٠د يومياً. قياس الضغط في المنزل. تقليل الكافيين.",
+        heart: "💓 أمراض القلب: تمارين خفيفة ٢٠-٣٠د/يوم. أطعمة غنية بأوميغا ٣. الإقلاع عن التدخين. متابعة قلبية دورية.",
+        asthma: "🌬️ الربو: استخدم البخاخ بانتظام. تجنب المثيرات. تمارين تنفس. احتفظ بالبخاخ الإسعافي.",
+        obesity: "⚖️ السمنة: عجز حراري ٣٠٠-٥٠٠ سعرة/يوم. بروتين عالٍ، ألياف. رياضة ٤٥د يومياً. استشارة تغذية.",
+        arthritis: "🦴 التهاب المفاصل: تمارين خفيفة (سباحة، دراجات). كمادات دافئة. حمية مضادة للالتهاب. حماية المفاصل.",
+        kidney: "💊 أمراض الكلى: تقليل الصوديوم، بوتاسيوم، فوسفور. بروتين معتدل. شرب ماء كافٍ. تجنب مسكنات NSAIDs."
+      }
+    };
+
+    // ---------- الترجمات ----------
+    const translations = {
+      en: {
+        brand: "Vitalline",
+        diagnosis: "Medical Diagnosis",
+        age: "Age",
+        bmi: "BMI Calculator",
+        diagnose: "Diagnose Me",
+        conditions: "Chronic conditions",
+        treatment: "Your Treatment Plan",
+        daily_analysis: "Daily Health Analysis",
+        steps: "Steps",
+        distance: "Distance (m)",
+        water: "Water (ml)",
+        sleep: "Sleep (hours)",
+        didyouknow: "Did you know?",
+        new_fact: "New fact",
+        results: "Your Results",
+        health_score: "Health Score",
+        analyze_btn: "🔬 Complete Health Analysis",
+        tip_label: "Tip of the day:",
+        new_tip: "New tip",
+        health_status_default: "Enter your data",
+        no_conditions: "✅ No conditions selected. You're healthy! Maintain your lifestyle.",
+        motivation_title: "🎯 Motivation",
+        motivation_btn: "Motivation message",
+        diet_title: "🥗 Nutrition Systems",
+        exercise_title: "🏋️ Training Programs",
+        pacer_title: "Pacer App",
+        pacer_desc: "Track your steps, sleep, daily activity",
+        pacer_btn: "Download",
+        snack_title: "Healthy Snack",
+        snack_desc: "Yogurt • Nuts • Dried fruits • Healthy popcorn",
+        snack_calories: "🍏 100-150 kcal",
+        breakfast_title: "5-Min Breakfast",
+        breakfast_desc: "Oatmeal • Boiled egg • Avocado toast",
+        breakfast_tag: "⏱️ Quick & Healthy"
+      },
+      ar: {
+        brand: "فيتالاين",
+        diagnosis: "التشخيص الطبي",
+        age: "العمر",
+        bmi: "حساب BMI",
+        diagnose: "شخصني",
+        conditions: "الأمراض المزمنة",
+        treatment: "خطة العلاج",
+        daily_analysis: "تحليل يومك الصحي",
+        steps: "الخطوات",
+        distance: "المسافة (م)",
+        water: "الماء (مل)",
+        sleep: "النوم (س)",
+        didyouknow: "هل تعلم؟",
+        new_fact: "حقيقة جديدة",
+        results: "نتائجك",
+        health_score: "مؤشر الصحة",
+        analyze_btn: "🔬 تحليل صحي كامل",
+        tip_label: "نصيحة اليوم:",
+        new_tip: "نصيحة جديدة",
+        health_status_default: "أدخل بياناتك",
+        no_conditions: "✅ لم تختر أي مرض. أنت بصحة جيدة! حافظ على نمط حياتك.",
+        motivation_title: "🎯 تحفيز",
+        motivation_btn: "رسالة تحفيزية",
+        diet_title: "🥗 أنظمة التغذية",
+        exercise_title: "🏋️ برامج التدريبات",
+        pacer_title: "تطبيق بيسر",
+        pacer_desc: "احسب خطواتك، نومك، نشاطك اليومي",
+        pacer_btn: "تحميل",
+        snack_title: "سناك خفيف",
+        snack_desc: "زبادي • مكسرات • فواكه مجففة • فشار صحي",
+        snack_calories: "🍏 100-150 سعرة",
+        breakfast_title: "فطور في ٥ دقائق",
+        breakfast_desc: "شوفان بالحليب • بيض مسلوق • توست أفوكادو",
+        breakfast_tag: "⏱️ سريع وصحي"
+      }
+    };
+
+    // ---------- خطط التغذية (مترجمة) - أنظمة زيادة/إنقاص الوزن + كيتو + نباتي + باليو ----------
+    const dietPlans = {
+      en: {
+        weightgain: "⬆️ Weight Gain: +500 calories/day, high protein, healthy fats, nuts, avocado, strength training 3-4x/week.",
+        weightloss: "⬇️ Weight Loss: -500 calories/day, high fiber, lean protein, vegetables, 45min cardio daily.",
+        keto: "🥑 Keto: Low carb (<50g/day), high fat (70%), moderate protein. Helps with rapid weight loss.",
+        intermittent: "⏰ Intermittent Fasting 16:8: Fast 16 hours, eat within 8 hours. Helps burn fat and improve insulin sensitivity.",
+        highprotein: "💪 High Protein: Protein 30%, fat 30%, carbs 40%. Good for muscle building and satiety.",
+        lowfat: "🥗 Low Fat: Fat less than 30% of calories. Focus on vegetables, fruits, grains, lean protein.",
+        vegetarian: "🌱 Vegetarian: Plant-based diet, legumes, tofu, quinoa, nuts, seeds. Rich in fiber and antioxidants.",
+        paleo: "🦴 Paleo: Whole foods - meat, fish, vegetables, fruits, nuts. No grains, dairy, or processed foods."
+      },
+      ar: {
+        weightgain: "⬆️ زيادة الوزن: +500 سعرة يومياً، بروتين عالي، دهون صحية، مكسرات، أفوكادو، تمارين مقاومة ٣-٤ مرات أسبوعياً.",
+        weightloss: "⬇️ إنقاص الوزن: -500 سعرة يومياً، ألياف عالية، بروتين قليل الدهون، خضار، ٤٥د كارديو يومياً.",
+        keto: "🥑 كيتو: منخفض الكربوهيدرات (أقل من 50غ/يوم)، عالي الدهون (70%)، بروتين معتدل. يساعد في إنقاص الوزن بسرعة.",
+        intermittent: "⏰ الصيام المتقطع 16:8: تصوم 16 ساعة وتأكل خلال 8 ساعات. يساعد في حرق الدهون وتحسين حساسية الأنسولين.",
+        highprotein: "💪 عالي البروتين: بروتين 30%، دهون 30%، كربوهيدرات 40%. مناسب لبناء العضلات والشعور بالشبع.",
+        lowfat: "🥗 قليل الدهون: دهون أقل من 30% من السعرات. ركز على الخضار، الفواكه، الحبوب، بروتين قليل الدهون.",
+        vegetarian: "🌱 نظام نباتي: غذاء نباتي كامل، بقوليات، توفو، كينوا، مكسرات، بذور. غني بالألياف ومضادات الأكسدة.",
+        paleo: "🦴 نظام باليو: أطعمة كاملة - لحم، سمك، خضار، فواكه، مكسرات. بدون حبوب، ألبان، أو أطعمة مصنعة."
+      }
+    };
+
+    // ---------- خطط التدريبات - رياضات جماعية وفردية (مترجمة) ----------
+    const exercisePlans = {
+      en: {
+        football: "⚽ Football: 60 minutes, 3 times/week. 10 min warm-up, dribbling drills, shooting, passing, endurance running.",
+        basketball: "🏀 Basketball: 60 minutes, 3 times/week. Dribbling, layups, shooting, defense drills, fast breaks.",
+        swimming: "🏊 Swimming: 45 minutes, 3 times/week. Freestyle, backstroke, breaststroke. Full body workout, zero joint impact.",
+        tennis: "🎾 Tennis: 60 minutes, 2-3 times/week. Forehand, backhand, serve, volley, footwork drills.",
+        weightlifting: "🏋️ Weightlifting: 45-60 minutes, 4 times/week. Compound lifts: squat, deadlift, bench press. Progressive overload.",
+        gymnastics: "🤸 Gymnastics: 90 minutes, 3 times/week. Flexibility, strength, balance, floor exercises, parallel bars.",
+        martialarts: "🥋 Martial Arts: 60 minutes, 3 times/week. Strikes, kicks, blocks, sparring, conditioning. Improves discipline.",
+        cycling: "🚴 Cycling: 45-60 minutes, 3-4 times/week. Endurance, intervals, hill climbs. Low impact, strengthens legs."
+      },
+      ar: {
+        football: "⚽ كرة القدم: 60 دقيقة، 3 مرات أسبوعياً. إحماء ١٠ دقائق، تدريبات مراوغة، تصويب، تمرير، جري تحمل.",
+        basketball: "🏀 كرة السلة: 60 دقيقة، 3 مرات أسبوعياً. مراوغة، تصويب، تمرير، دفاع، هجمات سريعة.",
+        swimming: "🏊 السباحة: 45 دقيقة، 3 مرات أسبوعياً. سباحة حرة، ظهر، صدر. تمرين كامل بدون إجهاد المفاصل.",
+        tennis: "🎾 التنس: 60 دقيقة، 2-3 مرات أسبوعياً. ضربات أمامية، خلفية، إرسال، تحركات سريعة.",
+        weightlifting: "🏋️ رفع الأثقال: 45-60 دقيقة، 4 مرات أسبوعياً. تمارين مركبة: سكوات، ديدليفت، بنش بريس. زيادة الأحمال تدريجياً.",
+        gymnastics: "🤸 الجمباز: 90 دقيقة، 3 مرات أسبوعياً. مرونة، قوة، توازن، تمارين أرضية، متوازي.",
+        martialarts: "🥋 الفنون القتالية: 60 دقيقة، 3 مرات أسبوعياً. لكمات، ركلات، تصديات، قتال، لياقة. تقوي الانضباط.",
+        cycling: "🚴 ركوب الدراجات: 45-60 دقيقة، 3-4 مرات أسبوعياً. تحمل، فترات متقطعة، تسلق. يقوي الساقين."
+      }
+    };
+
+    // ---------- رسائل تحفيزية ----------
+    const motivationMessages = {
+      en: [
+        "💪 Every step counts, keep moving forward!",
+        "🌟 You are stronger than you think!",
+        "🎯 Small progress is still progress.",
+        "🔥 Don't stop when you're tired, stop when you're done.",
+        "💚 Your health is your wealth, invest in it daily.",
+        "🏆 Consistency beats intensity.",
+        "🌅 Today is a new opportunity to be better.",
+        "✨ Believe in yourself and you'll be unstoppable."
+      ],
+      ar: [
+        "💪 كل خطوة تحسب، استمر في التقدم!",
+        "🌟 أنت أقوى مما تعتقد!",
+        "🎯 التقدم البسيط لا يزال تقدماً.",
+        "🔥 لا تتوقف عندما تكون متعباً، توقف عندما تنتهي.",
+        "💚 صحتك هي ثروتك، استثمر فيها يومياً.",
+        "🏆 الاستمرارية تتفوق على الشدة.",
+        "🌅 اليوم فرصة جديدة لتكون أفضل.",
+        "✨ آمن بنفسك وستكون لا يُقهر."
+      ]
+    };
+
+    // ---------- حقائق هل تعلم ----------
+    const facts = {
+      en: [
+        "💧 Water boosts focus by 30%",
+        "🚶 30min walk reduces disease risk by 40%",
+        "😴 Poor sleep weakens immune system",
+        "🧠 Walking improves creativity by 60%",
+        "🥦 Broccoli has more Vitamin C than orange",
+        "🍎 An apple gives you more energy than coffee",
+        "🏋️ Strength training increases metabolism for 24h"
+      ],
+      ar: [
+        "💧 الماء يزيد التركيز ٣٠٪",
+        "🚶 المشي ٣٠د يقلل خطر الأمراض ٤٠٪",
+        "😴 قلة النوم تضعف المناعة",
+        "🧠 المشي يحسن الإبداع ٦٠٪",
+        "🥦 البروكلي غني بفيتامين C أكثر من البرتقال",
+        "🍎 التفاح يمنحك طاقة أكثر من القهوة",
+        "🏋️ تمارين المقاومة تزيد الأيض لمدة ٢٤ ساعة"
+      ]
+    };
+
+    // ---------- نصائح اليوم ----------
+    const tips = {
+      en: [
+        "Walk 10 mins after meals",
+        "Drink water before coffee",
+        "Stretch every hour",
+        "Eat protein with breakfast",
+        "No screens 1h before bed"
+      ],
+      ar: [
+        "امش ١٠ دقائق بعد الأكل",
+        "اشرب ماء قبل القهوة",
+        "تمدد كل ساعة",
+        "بروتين مع الفطور",
+        "ابتعد عن الشاشات قبل النوم"
+      ]
+    };
+
+    // ---------- تحديث الأهداف حسب العمر ----------
+    function updateGoalsByAge() {
+      const age = parseInt(ageInput.value);
+      if (!age) return { targetWalk: 3000, targetWater: 1600, targetSleep: 7.5 };
+      
+      let targetWalk, targetWater, targetSleep;
+      
+      if(age < 10) { targetWalk = 1500; targetWater = 1000; targetSleep = 9; }
+      else if(age <= 14) { targetWalk = 2000; targetWater = 1200; targetSleep = 8.5; }
+      else if(age <= 17) { targetWalk = 2500; targetWater = 1500; targetSleep = 8; }
+      else if(age <= 39) { targetWalk = 3000; targetWater = 1600; targetSleep = 7.5; }
+      else if(age <= 59) { targetWalk = 2500; targetWater = 1500; targetSleep = 7; }
+      else { targetWalk = 2000; targetWater = 1400; targetSleep = 7; }
+      
+      return { targetWalk, targetWater, targetSleep };
+    }
+
+    // ---------- تحديث عرض الهدف ----------
+    function updateGoalDisplays() {
+      const goals = updateGoalsByAge();
+      const steps = parseInt(stepsInput.value) || 0;
+      const water = parseInt(waterInput.value) || 0;
+      const sleep = parseFloat(sleepInput.value) || 0;
+      
+      stepsGoalDisplay.innerText = `${steps}/${goals.targetWalk}`;
+      waterGoalDisplay.innerText = `${water}/${goals.targetWater}`;
+      sleepGoalDisplay.innerText = `${sleep}/${goals.targetSleep}`;
+    }
+
+    // ---------- دوال الترجمة ----------
+    function updateAllTexts() {
+      const lang = languageSelect.value;
+      const t = translations[lang];
+      
+      document.querySelectorAll("[data-key]").forEach(el => {
+        const key = el.dataset.key;
+        if (t[key]) el.innerText = t[key];
+      });
+      
+      document.getElementById("brandName").innerText = t.brand;
+      healthStatus.innerText = t.health_status_default;
+      
+      // ترجمة العناوين الإضافية
+      motivationTitle.innerText = t.motivation_title;
+      motivationBtnText.innerText = t.motivation_btn;
+      dietTitle.innerText = t.diet_title;
+      exerciseTitle.innerText = t.exercise_title;
+      pacerTitle.innerText = t.pacer_title;
+      pacerDesc.innerText = t.pacer_desc;
+      pacerBtn.innerText = t.pacer_btn;
+      snackTitle.innerText = t.snack_title;
+      snackDesc.innerText = t.snack_desc;
+      snackCalories.innerText = t.snack_calories;
+      breakfastTitle.innerText = t.breakfast_title;
+      breakfastDesc.innerText = t.breakfast_desc;
+      breakfastTag.innerText = t.breakfast_tag;
+      
+      // تحديث قائمة الأمراض
+      const diseaseGrid = document.getElementById("diseaseGrid");
+      diseaseGrid.innerHTML = "";
+      diseaseList.forEach(disease => {
+        const label = document.createElement("label");
+        label.className = "disease-option";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = disease.id;
+        cb.onclick = updateTreatmentPlan;
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(lang === "en" ? disease.en : disease.ar));
+        diseaseGrid.appendChild(label);
+      });
+      
+      updateTreatmentPlan();
+      updateDietPlan();
+      updateExercisePlan();
+      updateGoalDisplays();
+    }
+
+    // ---------- خطة العلاج ----------
+    window.updateTreatmentPlan = function() {
+      const lang = languageSelect.value;
+      const checkboxes = document.querySelectorAll('#diseaseGrid input[type="checkbox"]');
+      let selected = [];
+      checkboxes.forEach(cb => { if(cb.checked) selected.push(cb.value); });
+      
+      if(selected.length === 0) {
+        treatmentContent.innerHTML = translations[lang].no_conditions;
+        return;
+      }
+      
+      let html = ``;
+      selected.forEach(d => {
+        html += `<div style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px dashed #48bb78;">
+                  ${treatmentPlans[lang][d] || treatmentPlans.en[d]}
+                 </div>`;
+      });
+      treatmentContent.innerHTML = html;
+    };
+
+    // ---------- تحديث خطة التغذية حسب الاختيار ----------
+    function updateDietPlan() {
+      const lang = languageSelect.value;
+      const dietSelect = document.getElementById("dietSystem");
+      const selectedDiet = dietSelect.value;
+      dietPlanDisplay.innerHTML = dietPlans[lang][selectedDiet] || dietPlans.en[selectedDiet];
+    }
+
+    // ---------- تحديث خطة التمرين حسب الاختيار ----------
+    function updateExercisePlan() {
+      const lang = languageSelect.value;
+      const sportSelect = document.getElementById("sportType");
+      const selectedSport = sportSelect.value;
+      exerciseDisplay.innerHTML = exercisePlans[lang][selectedSport] || exercisePlans.en[selectedSport];
+    }
+
+    // ---------- رسالة تحفيزية عشوائية ----------
+    window.newMotivation = function() {
+      const lang = languageSelect.value;
+      const messages = motivationMessages[lang] || motivationMessages.en;
+      motivationDisplay.innerText = messages[Math.floor(Math.random() * messages.length)];
+    };
+
+    // ---------- التحليل الكامل ----------
+    window.fullDiagnosis = function() {
+      const lang = languageSelect.value;
+      const age = parseInt(ageInput.value);
+      const height = parseFloat(heightInput.value);
+      const weight = parseFloat(weightInput.value);
+      const steps = parseInt(stepsInput.value) || 0;
+      const distance = parseInt(distanceInput.value) || 0;
+      const water = parseInt(waterInput.value) || 0;
+      const sleep = parseFloat(sleepInput.value) || 0;
+      
+      if(!age || !height || !weight) {
+        alert(lang === "en" ? "Please enter age, height and weight" : "الرجاء إدخال العمر والطول والوزن");
+        return;
+      }
+      
+      // حساب BMI
+      const bmi = (weight / ((height/100) ** 2)).toFixed(1);
+      let bmiCategory = "", bmiAdviceText = "";
+      
+      if(bmi < 18.5) {
+        bmiCategory = lang === "en" ? "Underweight" : "نقص وزن";
+        bmiAdviceText = lang === "en" 
+          ? "✅ You need to gain weight: +300-500 kcal/day, protein shakes, strength training."
+          : "✅ تحتاج زيادة وزن: +٣٠٠-٥٠٠ سعرة/يوم، بروتين، تمارين مقاومة.";
+      } else if(bmi < 25) {
+        bmiCategory = lang === "en" ? "Normal" : "طبيعي";
+        bmiAdviceText = lang === "en"
+          ? "💚 Great! Maintain with balanced diet and 30min daily activity."
+          : "💚 ممتاز! حافظ على نظامك و٣٠د نشاط يومي.";
+      } else if(bmi < 30) {
+        bmiCategory = lang === "en" ? "Overweight" : "زيادة وزن";
+        bmiAdviceText = lang === "en"
+          ? "⚠️ You need to lose weight: -500 kcal/day, increase fiber, 45min cardio."
+          : "⚠️ تحتاج إنقاص وزن: -٥٠٠ سعرة/يوم، ألياف، ٤٥د كارديو.";
+      } else {
+        bmiCategory = lang === "en" ? "Obese" : "سمنة";
+        bmiAdviceText = lang === "en"
+          ? "🔴 Medical consultation recommended, gradual weight loss, low-impact exercises."
+          : "🔴 استشر طبيباً، إنقاص وزن تدريجي، تمارين خفيفة.";
+      }
+      
+      bmiResult.innerText = `BMI: ${bmi} (${bmiCategory})`;
+      bmiAdvice.innerText = bmiAdviceText;
+      
+      // أهداف العمر
+      const goals = updateGoalsByAge();
+      let targetWalk = goals.targetWalk;
+      let targetWater = goals.targetWater;
+      let targetSleep = goals.targetSleep;
+      
+      let totalSteps = steps;
+      if(distance > 0) totalSteps = Math.round(distance / 0.75);
+      
+      // حساب مؤشر الصحة
+      const walkScore = Math.min(100, (totalSteps / targetWalk) * 100);
+      const waterScore = Math.min(100, (water / targetWater) * 100);
+      const sleepScore = Math.min(100, (sleep / targetSleep) * 100);
+      const healthScore = (walkScore * 0.4 + waterScore * 0.3 + sleepScore * 0.3).toFixed(1);
+      
+      healthScoreDisplay.innerText = `${healthScore}%`;
+      
+      let status = "";
+      if(healthScore < 40) status = lang === "en" ? "⚠️ Needs improvement" : "⚠️ بحاجة لتحسين";
+      else if(healthScore < 70) status = lang === "en" ? "👍 Good" : "👍 جيد";
+      else status = lang === "en" ? "🌟 Excellent" : "🌟 ممتاز";
+      
+      healthStatus.innerText = status;
+      
+      // تحديث عرض الهدف
+      updateGoalDisplays();
+      
+      // تحديث خطة العلاج
+      updateTreatmentPlan();
+    };
+
+    // ---------- دوال عشوائية ----------
+    window.newFact = function() {
+      const lang = languageSelect.value;
+      const factList = facts[lang] || facts.en;
+      factDisplay.innerText = factList[Math.floor(Math.random() * factList.length)];
+    };
+
+    window.randomTip = function() {
+      const lang = languageSelect.value;
+      const tipList = tips[lang] || tips.en;
+      dailyTip.innerText = tipList[Math.floor(Math.random() * tipList.length)];
+    };
+
+    // ---------- Event Listeners ----------
+    languageSelect.addEventListener("change", function() {
+      updateAllTexts();
+      newFact();
+      randomTip();
+      newMotivation();
+      updateGoalDisplays();
+    });
+    
+    ageInput.addEventListener("input", updateGoalDisplays);
+    stepsInput.addEventListener("input", updateGoalDisplays);
+    waterInput.addEventListener("input", updateGoalDisplays);
+    sleepInput.addEventListener("input", updateGoalDisplays);
+    distanceInput.addEventListener("input", updateGoalDisplays);
+    
+    document.getElementById("calcBmiBtn").addEventListener("click", fullDiagnosis);
+    
+    // استماع لتغيير أنظمة التغذية والرياضة
+    document.getElementById("dietSystem").addEventListener("change", updateDietPlan);
+    document.getElementById("sportType").addEventListener("change", updateExercisePlan);
+
+    // ---------- Initialization ----------
+    // تعيين اللغة الافتراضية إلى العربية
+    languageSelect.value = "ar";
+    updateAllTexts();
+    newFact();
+    randomTip();
+    newMotivation();
+    updateGoalDisplays();
+    updateDietPlan();
+    updateExercisePlan();
+    
+    // رسالة افتراضية لخطة العلاج
+    treatmentContent.innerHTML = translations.ar.no_conditions;
+  })();
+</script>
+</body>
+</html>
